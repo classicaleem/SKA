@@ -1,0 +1,286 @@
+﻿@{
+    ViewData["Title"] = "Create New Order";
+}
+
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2><i class="fas fa-shopping-cart"></i> Create New Order</h2>
+                <p class="text-muted">Add daily milk product orders for your shops</p>
+            </div>
+            <a href="/Order" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Orders
+            </a>
+        </div>
+    </div>
+</div>
+
+<form id="orderForm" method="post" action="/Order/Create">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-info-circle"></i> Order Details</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Shop <span class="text-danger">*</span></label>
+                                <select name="ShopId" class="form-select" required>
+                                    <option value="">Select Shop</option>
+                                    <option value="1">Sri Krishna Store - Mohan Das</option>
+                                    <option value="2">Lakshmi Dairy - Priya Sharma</option>
+                                    <option value="3">Balaji Store - Ravi Kumar</option>
+                                    <option value="4">Ganga Milk Center - Suresh Patel</option>
+                                    <option value="5">Durga Store - Ramesh Singh</option>
+                                </select>
+                                <small class="text-muted">Select the shop for this order</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Delivery Date <span class="text-danger">*</span></label>
+                                <input name="DeliveryDate" type="date" class="form-control" required
+                                       value="@DateTime.Today.AddDays(1).ToString("yyyy-MM-dd")" />
+                                <small class="text-muted">When should this order be delivered</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Remarks</label>
+                        <textarea name="Remarks" class="form-control" rows="2"
+                                  placeholder="Any special instructions or notes..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mt-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5><i class="fas fa-list"></i> Order Items</h5>
+                    <button type="button" class="btn btn-sm btn-primary" onclick="addOrderItem()">
+                        <i class="fas fa-plus"></i> Add Item
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div id="orderItems">
+                        <!-- Order items will be added here dynamically -->
+                    </div>
+
+                    <div class="row mt-4">
+                        <div class="col-md-6">
+                            <div class="alert alert-info">
+                                <small><i class="fas fa-info-circle"></i> Click "Add Item" to start adding Arokya milk products to this order</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <h4 class="mb-0">Total: ₹<span id="totalAmount">0.00</span></h4>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-bolt"></i> Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="fas fa-save"></i> Create Order
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary" onclick="clearForm()">
+                            <i class="fas fa-eraser"></i> Clear Form
+                        </button>
+                    </div>
+
+                    <hr>
+
+                    <div class="text-center">
+                        <h6><i class="fas fa-clock"></i> Quick Tips:</h6>
+                        <ul class="list-unstyled small text-start">
+                            <li>• Select shop first</li>
+                            <li>• Add multiple items</li>
+                            <li>• Set delivery date</li>
+                            <li>• Review total amount</li>
+                            <li>• Submit order</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mt-3">
+                <div class="card-header bg-info text-white">
+                    <h6><i class="fas fa-milk-bottle"></i> Available Products</h6>
+                </div>
+                <div class="card-body">
+                    <div class="small">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Arokya Full Cream Milk</span>
+                            <span class="text-muted">₹60/L</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Arokya Toned Milk</span>
+                            <span class="text-muted">₹55/L</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Arokya Butter</span>
+                            <span class="text-muted">₹45/100g</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Arokya Curd</span>
+                            <span class="text-muted">₹25/200g</span>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span>Arokya Lassi</span>
+                            <span class="text-muted">₹30/200ml</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        let orderItemIndex = 0;
+
+        // Available products (this would come from database)
+        const products = [
+            { id: 1, name: 'Arokya Full Cream Milk', price: 60.00, unit: 'Liter' },
+            { id: 2, name: 'Arokya Toned Milk', price: 55.00, unit: 'Liter' },
+            { id: 3, name: 'Arokya Butter', price: 45.00, unit: '100g Packet' },
+            { id: 4, name: 'Arokya Curd', price: 25.00, unit: '200g Packet' },
+            { id: 5, name: 'Arokya Lassi', price: 30.00, unit: '200ml Bottle' }
+        ];
+
+        function addOrderItem() {
+            const orderItemsContainer = document.getElementById('orderItems');
+
+            let productOptions = '<option value="">Select Product</option>';
+            products.forEach(product => {
+                productOptions += `<option value="${product.id}" data-price="${product.price}">${product.name} - ₹${product.price}/${product.unit}</option>`;
+            });
+
+            const itemHtml = `
+                <div class="row mb-3 order-item border-bottom pb-3" data-index="${orderItemIndex}">
+                    <div class="col-md-5">
+                        <label class="form-label">Product</label>
+                        <select name="OrderDetails[${orderItemIndex}].ProductId" class="form-select product-select" onchange="updatePrice(this)" required>
+                            ${productOptions}
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Quantity</label>
+                        <input name="OrderDetails[${orderItemIndex}].Quantity" type="number" class="form-control quantity-input" placeholder="Qty" min="1" onchange="updateItemTotal(this)" required />
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Unit Price</label>
+                        <input name="OrderDetails[${orderItemIndex}].UnitPrice" type="number" class="form-control unit-price" placeholder="Price" step="0.01" onchange="updateItemTotal(this)" readonly />
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Total</label>
+                        <input type="text" class="form-control item-total" placeholder="Total" readonly />
+                    </div>
+                    <div class="col-md-1">
+                        <label class="form-label">&nbsp;</label>
+                        <button type="button" class="btn btn-danger btn-sm d-block" onclick="removeOrderItem(this)" title="Remove Item">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            orderItemsContainer.insertAdjacentHTML('beforeend', itemHtml);
+            orderItemIndex++;
+        }
+
+        function removeOrderItem(button) {
+            if (confirm('Are you sure you want to remove this item?')) {
+                button.closest('.order-item').remove();
+                calculateTotal();
+            }
+        }
+
+        function updatePrice(select) {
+            const selectedOption = select.options[select.selectedIndex];
+            const price = selectedOption.getAttribute('data-price') || 0;
+            const row = select.closest('.order-item');
+            const priceInput = row.querySelector('.unit-price');
+            priceInput.value = price;
+            updateItemTotal(priceInput);
+        }
+
+        function updateItemTotal(input) {
+            const row = input.closest('.order-item');
+            const quantity = parseFloat(row.querySelector('.quantity-input').value) || 0;
+            const unitPrice = parseFloat(row.querySelector('.unit-price').value) || 0;
+            const total = quantity * unitPrice;
+            row.querySelector('.item-total').value = '₹' + total.toFixed(2);
+            calculateTotal();
+        }
+
+        function calculateTotal() {
+            let total = 0;
+            document.querySelectorAll('.order-item').forEach(row => {
+                const quantity = parseFloat(row.querySelector('.quantity-input').value) || 0;
+                const unitPrice = parseFloat(row.querySelector('.unit-price').value) || 0;
+                total += quantity * unitPrice;
+            });
+            document.getElementById('totalAmount').textContent = total.toFixed(2);
+        }
+
+        function clearForm() {
+            if (confirm('Are you sure you want to clear the entire form?')) {
+                document.getElementById('orderForm').reset();
+                document.getElementById('orderItems').innerHTML = '';
+                document.getElementById('totalAmount').textContent = '0.00';
+                orderItemIndex = 0;
+            }
+        }
+
+        // Add first item on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            addOrderItem();
+        });
+
+        // Form validation
+        document.getElementById('orderForm').addEventListener('submit', function(e) {
+            const orderItems = document.querySelectorAll('.order-item');
+            if (orderItems.length === 0) {
+                alert('Please add at least one item to the order.');
+                e.preventDefault();
+                return false;
+            }
+
+            let hasValidItems = false;
+            orderItems.forEach(item => {
+                const productSelect = item.querySelector('.product-select');
+                const quantityInput = item.querySelector('.quantity-input');
+                if (productSelect.value && quantityInput.value && quantityInput.value > 0) {
+                    hasValidItems = true;
+                }
+            });
+
+            if (!hasValidItems) {
+                alert('Please ensure all order items have a product selected and valid quantity.');
+                e.preventDefault();
+                return false;
+            }
+
+            // Show loading state
+            const submitBtn = this.querySelector('button[type="submit"]');
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating Order...';
+            submitBtn.disabled = true;
+        });
+    </script>
+}

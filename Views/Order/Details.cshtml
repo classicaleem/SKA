@@ -1,0 +1,171 @@
+﻿@model Order
+@{
+    ViewData["Title"] = $"Order Details - #{Model.OrderId}";
+}
+
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2><i class="fas fa-file-invoice"></i> Order #@Model.OrderId</h2>
+            <div>
+                <span class="badge bg-@(Model.Status == "Delivered" ? "success" : Model.Status == "Pending" ? "warning" : "info") fs-6">
+                    @Model.Status
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5>Order Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <dl class="row">
+                            <dt class="col-sm-4">Shop:</dt>
+                            <dd class="col-sm-8">@Model.Shop?.ShopName</dd>
+
+                            <dt class="col-sm-4">Owner:</dt>
+                            <dd class="col-sm-8">@Model.Shop?.OwnerName</dd>
+
+                            <dt class="col-sm-4">Phone:</dt>
+                            <dd class="col-sm-8">@Model.Shop?.Phone</dd>
+                        </dl>
+                    </div>
+                    <div class="col-md-6">
+                        <dl class="row">
+                            <dt class="col-sm-4">Order Date:</dt>
+                            <dd class="col-sm-8">@Model.OrderDate.ToString("dd/MM/yyyy")</dd>
+
+                            <dt class="col-sm-4">Delivery Date:</dt>
+                            <dd class="col-sm-8">@Model.DeliveryDate.ToString("dd/MM/yyyy")</dd>
+
+                            <dt class="col-sm-4">Created By:</dt>
+                            <dd class="col-sm-8">@Model.CreatedByUser?.FullName</dd>
+                        </dl>
+                    </div>
+                </div>
+
+                @if (!string.IsNullOrEmpty(Model.Remarks))
+                {
+                    <div class="mt-3">
+                        <strong>Remarks:</strong>
+                        <p class="text-muted">@Model.Remarks</p>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5>Order Items</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th class="text-end">Unit Price</th>
+                                <th class="text-center">Quantity</th>
+                                <th class="text-end">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.OrderDetails)
+                            {
+                                <tr>
+                                    <td>@item.Product?.ProductName</td>
+                                    <td class="text-end">₹@item.UnitPrice.ToString("N2")</td>
+                                    <td class="text-center">@item.Quantity</td>
+                                    <td class="text-end">₹@item.TotalPrice.ToString("N2")</td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot>
+                            <tr class="table-primary">
+                                <th colspan="3" class="text-end">Total Amount:</th>
+                                <th class="text-end">₹@Model.TotalAmount.ToString("N2")</th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <h5>Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    @if (Model.Status == "Pending" && User.IsInRole("Admin"))
+                    {
+                        <form asp-action="UpdateStatus" method="post" class="d-inline">
+                            <input type="hidden" name="orderId" value="@Model.OrderId" />
+                            <input type="hidden" name="status" value="Confirmed" />
+                            <button type="submit" class="btn btn-success w-100">
+                                <i class="fas fa-check"></i> Confirm Order
+                            </button>
+                        </form>
+
+                        <form asp-action="UpdateStatus" method="post" class="d-inline">
+                            <input type="hidden" name="orderId" value="@Model.OrderId" />
+                            <input type="hidden" name="status" value="Cancelled" />
+                            <button type="submit" class="btn btn-danger w-100" onclick="return confirm('Are you sure you want to cancel this order?')">
+                                <i class="fas fa-times"></i> Cancel Order
+                            </button>
+                        </form>
+                    }
+
+                    @if (Model.Status == "Confirmed")
+                    {
+                        <form asp-action="UpdateStatus" method="post" class="d-inline">
+                            <input type="hidden" name="orderId" value="@Model.OrderId" />
+                            <input type="hidden" name="status" value="Delivered" />
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-truck"></i> Mark as Delivered
+                            </button>
+                        </form>
+                    }
+
+                    <a asp-controller="Payment" asp-action="Create" asp-route-shopId="@Model.ShopId" asp-route-orderId="@Model.OrderId" class="btn btn-outline-success">
+                        <i class="fas fa-money-bill"></i> Record Payment
+                    </a>
+
+                    <button onclick="window.print()" class="btn btn-outline-secondary">
+                        <i class="fas fa-print"></i> Print Order
+                    </button>
+
+                    <a asp-action="Index" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to Orders
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header bg-info text-white">
+                <h6><i class="fas fa-info-circle"></i> Order Summary</h6>
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-6">Items:</dt>
+                    <dd class="col-sm-6">@Model.OrderDetails.Count</dd>
+
+                    <dt class="col-sm-6">Quantity:</dt>
+                    <dd class="col-sm-6">@Model.OrderDetails.Sum(x => x.Quantity)</dd>
+
+                    <dt class="col-sm-6">Amount:</dt>
+                    <dd class="col-sm-6">₹@Model.TotalAmount.ToString("N2")</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>

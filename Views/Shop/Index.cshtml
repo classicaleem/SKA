@@ -1,0 +1,90 @@
+﻿@model IEnumerable<Shop>
+@{
+    ViewData["Title"] = "Shops";
+}
+
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2><i class="fas fa-store"></i> Shops</h2>
+            @if (User.IsInRole("Admin"))
+            {
+                <a asp-action="Create" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Add New Shop
+                </a>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover" id="shopsTable">
+                <thead>
+                    <tr>
+                        <th>Shop Name</th>
+                        <th>Owner</th>
+                        <th>City</th>
+                        <th>Phone</th>
+                        <th>Credit Limit</th>
+                        <th>Outstanding</th>
+                        <th>Salesman</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var shop in Model)
+                    {
+                        <tr>
+                            <td>
+                                <strong>@shop.ShopName</strong>
+                                @if (shop.CurrentBalance > shop.CreditLimit * 0.8m)
+                                {
+                                    <span class="badge bg-warning ms-1">High Outstanding</span>
+                                }
+                            </td>
+                            <td>@shop.OwnerName</td>
+                            <td>@shop.City</td>
+                            <td>@shop.Phone</td>
+                            <td class="text-end">₹@shop.CreditLimit.ToString("N2")</td>
+                            <td class="text-end">
+                                <span class="@(shop.CurrentBalance > 0 ? "text-danger" : "text-success")">
+                                    ₹@shop.CurrentBalance.ToString("N2")
+                                </span>
+                            </td>
+                            <td>@shop.Salesman?.FullName</td>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    <a asp-action="Details" asp-route-id="@shop.ShopId" class="btn btn-sm btn-info">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    @if (User.IsInRole("Admin"))
+                                    {
+                                        <a asp-action="Edit" asp-route-id="@shop.ShopId" class="btn btn-sm btn-warning">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                    }
+                                    <a asp-controller="Order" asp-action="Create" asp-route-shopId="@shop.ShopId" class="btn btn-sm btn-success">
+                                        <i class="fas fa-shopping-cart"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            $('#shopsTable').DataTable({
+                responsive: true,
+                order: [[0, 'asc']]
+            });
+        });
+    </script>
+}
